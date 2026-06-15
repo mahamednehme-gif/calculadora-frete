@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Frete Pro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f0f4f8;color:#1a202c}
+.header{background:linear-gradient(135deg,#1A365D,#2B6CB0);color:white;padding:20px;text-align:center}
+.header h1{font-size:20px;font-weight:700}
+.header p{font-size:12px;opacity:.85;margin-top:4px}
+.tabs{display:flex;background:#2b6cb0;overflow-x:auto}
+.tab{padding:12px 16px;color:rgba(255,255,255,.7);cursor:pointer;font-size:13px;white-space:nowrap;border-bottom:3px solid transparent}
+.tab.active{color:white;border-bottom:3px solid #FFD700;font-weight:600}
+.container{max-width:600px;margin:0 auto;padding:16px}
+.card{background:white;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.card h2{font-size:15px;font-weight:700;color:#1a365d;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #e2e8f0}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:12px;font-weight:600;color:#4a5568;text-transform:uppercase}
+.field input,.field select{padding:12px;border:2px solid #e2e8f0;border-radius:8px;font-size:15px;width:100%}
+.field input:focus,.field select:focus{outline:none;border-color:#2b6cb0}
+.btn{background:linear-gradient(135deg,#1A365D,#2B6CB0);color:white;border:none;padding:14px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;width:100%;margin-top:8px}
+.result{background:linear-gradient(135deg,#1A365D,#2B6CB0);color:white;border-radius:12px;padding:20px;margin-top:12px;display:none}
+.result h3{font-size:13px;opacity:.8;margin-bottom:6px}
+.result .valor{font-size:32px;font-weight:700}
+.linha{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.2)}
+.linha:last-child{border:none;font-weight:700;font-size:14px}
+.tip{background:#ebf8ff;border-left:4px solid #2b6cb0;padding:10px 14px;border-radius:0 8px 8px 0;font-size:12px;color:#2c5282;margin-top:10px}
+.section-tab{display:none}
+.section-tab.active{display:block}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>📦 Calculadora de Frete e Custo Logístico Pro</h1>
+<p>Transportadoras · E-commerce · Autônomos · Margem de Lucro</p>
+</div>
+<div class="tabs">
+<div class="tab active" onclick="showTab('t',this)">🚛 Transportadora</div>
+<div class="tab" onclick="showTab('e',this)">🛒 E-commerce</div>
+<div class="tab" onclick="showTab('a',this)">🏪 Autônomo</div>
+<div class="tab" onclick="showTab('m',this)">💰 Margem</div>
+</div>
+
+<div id="t" class="section-tab active">
+<div class="container">
+<div class="card">
+<h2>🚛 Transportadoras e Empresas</h2>
+<div class="field"><label>Peso Real (kg)</label><input type="number" id="t1" placeholder="Ex: 15" step="0.1"></div>
+<div class="field"><label>Comprimento (cm)</label><input type="number" id="t2" placeholder="Ex: 60"></div>
+<div class="field"><label>Largura (cm)</label><input type="number" id="t3" placeholder="Ex: 40"></div>
+<div class="field"><label>Altura (cm)</label><input type="number" id="t4" placeholder="Ex: 30"></div>
+<div class="field"><label>Distância (km)</label><input type="number" id="t5" placeholder="Ex: 500"></div>
+<div class="field"><label>Valor da Mercadoria (R$)</label><input type="number" id="t6" placeholder="Ex: 2000"></div>
+<div class="field"><label>Taxa por km (R$/kg/km)</label><input type="number" id="t7" placeholder="Ex: 0.08" value="0.08" step="0.01"></div>
+<div class="field"><label>Tipo de Carga</label>
+<select id="t8"><option value="0">Geral</option><option value="0.2">Frágil (+20%)</option><option value="0.4">Perigosa (+40%)</option><option value="0.35">Refrigerada (+35%)</option></select></div>
+<button class="btn" onclick="calcT()">CALCULAR FRETE</button>
+<div class="result" id="rt">
+<h3>VALOR DO FRETE</h3>
+<div class="valor" id="rt0">R$ 0,00</div>
+<div id="rt1"></div>
+</div>
+<div class="tip">💡 O peso cubado é calculado automaticamente. O maior entre peso real e cubado é usado no cálculo.</div>
+</div></div></div>
+<div id="e" class="section-tab">
+<div class="container">
+<div class="card">
+<h2>🛒 E-commerce — Quanto Cobrar do Cliente</h2>
+<div class="field"><label>Peso do Produto (kg)</label><input type="number" id="e1" placeholder="Ex: 0.5" step="0.1"></div>
+<div class="field"><label>Custo do Produto (R$)</label><input type="number" id="e2" placeholder="Ex: 45"></div>
+<div class="field"><label>Preço de Venda (R$)</label><input type="number" id="e3" placeholder="Ex: 120"></div>
+<div class="field"><label>Distância estimada (km)</label><input type="number" id="e4" placeholder="Ex: 300"></div>
+<div class="field"><label>Taxa da Plataforma (%)</label><input type="number" id="e5" placeholder="Ex: 15" value="15"></div>
+<div class="field"><label>Modalidade</label>
+<select id="e6"><option value="1.2">PAC (econômico)</option><option value="1.8">SEDEX (expresso)</option><option value="1.5">Transportadora</option></select></div>
+<button class="btn" onclick="calcE()">CALCULAR</button>
+<div class="result" id="re">
+<h3>LUCRO LÍQUIDO POR VENDA</h3>
+<div class="valor" id="re0">R$ 0,00</div>
+<div id="re1"></div>
+</div>
+<div class="tip">💡 Simula automaticamente se vale a pena oferecer frete grátis absorvendo no preço.</div>
+</div></div></div>
+
+<div id="a" class="section-tab">
+<div class="container">
+<div class="card">
+<h2>🏪 Autônomos e Pequenos Negócios</h2>
+<div class="field"><label>Distância (km)</label><input type="number" id="a1" placeholder="Ex: 25"></div>
+<div class="field"><label>Veículo</label>
+<select id="a2"><option value="0.30">Moto (R$0,30/km)</option><option value="0.55">Carro (R$0,55/km)</option><option value="0.85">Van (R$0,85/km)</option><option value="1.40">Caminhão (R$1,40/km)</option></select></div>
+<div class="field"><label>Tempo total (minutos)</label><input type="number" id="a3" placeholder="Ex: 45"></div>
+<div class="field"><label>Valor da sua hora (R$)</label><input type="number" id="a4" placeholder="Ex: 30" value="30"></div>
+<div class="field"><label>Pedágio (R$)</label><input type="number" id="a5" placeholder="Ex: 8" value="0"></div>
+<div class="field"><label>Margem de lucro (%)</label><input type="number" id="a6" placeholder="Ex: 30" value="30"></div>
+<button class="btn" onclick="calcA()">CALCULAR PREÇO DE ENTREGA</button>
+<div class="result" id="ra">
+<h3>PREÇO MÍNIMO A COBRAR</h3>
+<div class="valor" id="ra0">R$ 0,00</div>
+<div id="ra1"></div>
+</div>
+<div class="tip">💡 Inclui custo real do veículo, seu tempo e margem. Nunca mais cobre de menos.</div>
+</div></div></div>
+
+<div id="m" class="section-tab">
+<div class="container">
+<div class="card">
+<h2>💰 Margem de Lucro com Frete</h2>
+<div class="field"><label>Custo do Produto (R$)</label><input type="number" id="m1" placeholder="Ex: 50"></div>
+<div class="field"><label>Preço de Venda (R$)</label><input type="number" id="m2" placeholder="Ex: 150"></div>
+<div class="field"><label>Custo do Frete (R$)</label><input type="number" id="m3" placeholder="Ex: 20"></div>
+<div class="field"><label>Impostos e Taxas (%)</label><input type="number" id="m4" placeholder="Ex: 6" value="6"></div>
+<div class="field"><label>Embalagem (R$)</label><input type="number" id="m5" placeholder="Ex: 3" value="0"></div>
+<div class="field"><label>Outros Custos (R$)</label><input type="number" id="m6" placeholder="Ex: 5" value="0"></div>
+<button class="btn" onclick="calcM()">ANALISAR MARGEM</button>
+<div class="result" id="rm">
+<h3>LUCRO REAL POR VENDA</h3>
+<div class="valor" id="rm0">R$ 0,00</div>
+<div id="rm1"></div>
+</div>
+<div class="tip">💡 Descubra se você está realmente lucrando depois do frete.</div>
+</div></div></div>
+<script>
+function fmt(v){return'R$ '+v.toFixed(2).replace('.',',')}
+function showTab(id,el){
+document.querySelectorAll('.section-tab').forEach(s=>s.classList.remove('active'));
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+el.classList.add('active')}
+
+function calcT(){
+var p=parseFloat(document.getElementById('t1').value)||0;
+var c=parseFloat(document.getElementById('t2').value)||0;
+var l=parseFloat(document.getElementById('t3').value)||0;
+var a=parseFloat(document.getElementById('t4').value)||0;
+var d=parseFloat(document.getElementById('t5').value)||0;
+var vm=parseFloat(document.getElementById('t6').value)||0;
+var tk=parseFloat(document.getElementById('t7').value)||0.08;
+var ad=parseFloat(document.getElementById('t8').value)||0;
+var pc=(c*l*a)/6000;
+var pt=Math.max(p,pc);
+var fb=pt*tk*d;
+var fad=fb*ad;
+var gris=vm*0.003;
+var total=Math.max(fb+fad+gris,35);
+document.getElementById('rt').style.display='block';
+document.getElementById('rt0').textContent=fmt(total);
+document.getElementById('rt1').innerHTML=
+'<div class="linha"><span>Peso cubado</span><span>'+pc.toFixed(2)+' kg</span></div>'+
+'<div class="linha"><span>Peso taxado</span><span>'+pt.toFixed(2)+' kg</span></div>'+
+'<div class="linha"><span>Frete base</span><span>'+fmt(fb)+'</span></div>'+
+'<div class="linha"><span>Adicional tipo carga</span><span>'+fmt(fad)+'</span></div>'+
+'<div class="linha"><span>GRIS seguro</span><span>'+fmt(gris)+'</span></div>'+
+'<div class="linha"><span>TOTAL DO FRETE</span><span>'+fmt(total)+'</span></div>';}
+
+function calcE(){
+var p=parseFloat(document.getElementById('e1').value)||0;
+var cu=parseFloat(document.getElementById('e2').value)||0;
+var v=parseFloat(document.getElementById('e3').value)||0;
+var d=parseFloat(document.getElementById('e4').value)||0;
+var tp=parseFloat(document.getElementById('e5').value)||15;
+var mo=parseFloat(document.getElementById('e6').value)||1.2;
+var fr=p*mo*(1+d/2000);
+var tax=v*(tp/100);
+var liq=v-cu-tax-fr;
+var mg=(liq/v*100).toFixed(1);
+var pcf=v+fr;
+document.getElementById('re').style.display='block';
+document.getElementById('re0').textContent=fmt(liq);
+document.getElementById('re1').innerHTML=
+'<div class="linha"><span>Custo do frete</span><span>'+fmt(fr)+'</span></div>'+
+'<div class="linha"><span>Taxa da plataforma</span><span>'+fmt(tax)+'</span></div>'+
+'<div class="linha"><span>Margem real</span><span>'+mg+'%</span></div>'+
+'<div class="linha"><span>Preço com frete grátis</span><span>'+fmt(pcf)+'</span></div>'+
+'<div class="linha"><span>LUCRO LÍQUIDO</span><span>'+fmt(liq)+'</span></div>';}
+
+function calcA(){
+var d=parseFloat(document.getElementById('a1').value)||0;
+var tv=parseFloat(document.getElementById('a2').value)||0.30;
+var t=parseFloat(document.getElementById('a3').value)||0;
+var h=parseFloat(document.getElementById('a4').value)||30;
+var pg=parseFloat(document.getElementById('a5').value)||0;
+var mg=parseFloat(document.getElementById('a6').value)||30;
+var cv=d*2*tv;
+var ct=(t/60)*h;
+var sub=cv+ct+pg;
+var total=sub*(1+mg/100);
+document.getElementById('ra').style.display='block';
+document.getElementById('ra0').textContent=fmt(total);
+document.getElementById('ra1').innerHTML=
+'<div class="linha"><span>Custo do veículo</span><span>'+fmt(cv)+'</span></div>'+
+'<div class="linha"><span>Custo do seu tempo</span><span>'+fmt(ct)+'</span></div>'+
+'<div class="linha"><span>Pedágio</span><span>'+fmt(pg)+'</span></div>'+
+'<div class="linha"><span>Margem de lucro</span><span>'+fmt(sub*mg/100)+'</span></div>'+
+'<div class="linha"><span>PREÇO MÍNIMO</span><span>'+fmt(total)+'</span></div>';}
+
+function calcM(){
+var cu=parseFloat(document.getElementById('m1').value)||0;
+var v=parseFloat(document.getElementById('m2').value)||0;
+var fr=parseFloat(document.getElementById('m3').value)||0;
+var im=parseFloat(document.getElementById('m4').value)||6;
+var em=parseFloat(document.getElementById('m5').value)||0;
+var ou=parseFloat(document.getElementById('m6').value)||0;
+var tv=v*(im/100);
+var tc=cu+fr+tv+em+ou;
+var liq=v-tc;
+var mg=(liq/v*100).toFixed(1);
+document.getElementById('rm').style.display='block';
+document.getElementById('rm0').textContent=fmt(liq);
+document.getElementById('rm1').innerHTML=
+'<div class="linha"><span>Total de custos</span><span>'+fmt(tc)+'</span></div>'+
+'<div class="linha"><span>Impostos</span><span>'+fmt(tv)+'</span></div>'+
+'<div class="linha"><span>Margem real</span><span>'+mg+'%</span></div>'+
+'<div class="linha"><span>LUCRO LÍQUIDO</span><span>'+fmt(liq)+'</span></div>';}
+</script>
+</body>
+</html>
